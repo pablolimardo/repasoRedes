@@ -214,7 +214,6 @@
     <h1>La red que no se ve</h1>
     <p class="subtitulo">Repaso de redes para SCADA y para las profesionalizantes en COTECAL. Lo que viaja por debajo de todo sistema industrial.</p>
     <div class="meta">
-      <span>◆ 2 h cátedra</span>
       <span>◆ Puente con COTECAL</span>
       <span>◆ OSI · TCP/IP · FTTH</span>
     </div>
@@ -228,25 +227,34 @@
   <!-- ============ BLOQUE 1 ============ -->
   <div class="bloque-head">
     <div class="num">01</div>
-    <h2>Los cimientos: OSI, TCP/IP y direccionamiento</h2>
-    <div class="dur">40 min</div>
-  </div>
+    <h2>Los cimientos: OSI, TCP/IP y direccionamiento</h2>  </div>
 
   <section class="mision">
-    <div class="mision-tag">MISIÓN 0 · GANCHO <span class="t">5 min</span></div>
+    <div class="mision-tag">MISIÓN 0 · GANCHO</div>
     <h3>¿Quién tiene fibra de COTECAL en casa?</h3>
     <p>Arrancamos a mano alzada. Después la pregunta clave: <strong>¿qué pasa desde que aprietan "play" en un video hasta que se ve? ¿Por dónde viaja?</strong></p>
     <p>Anotamos en el pizarrón todo lo que tiren: WiFi, router, cable, internet. Ese desorden es el punto de partida — hoy le ponemos orden.</p>
   </section>
 
   <section class="mision">
-    <div class="mision-tag">MISIÓN 1 · MODELO OSI <span class="t">12 min</span></div>
+    <div class="mision-tag">MISIÓN 1 · MODELO OSI</div>
     <h3>OSI como radiografía, no como lista para memorizar</h3>
     <p>Las 7 capas se enseñan como <strong>herramienta de diagnóstico</strong>: si algo falla, sabés en qué capa mirar.</p>
+
+    <p><strong>¿Por qué "cimientos"?</strong> Una red no es una sola cosa: es un montón de tareas apiladas. Alguien tiene que mover la señal por el cable, alguien tiene que ponerle una dirección, alguien tiene que asegurarse de que el dato llegue completo, y alguien tiene que mostrarlo en pantalla. En vez de resolver todo junto (un lío imposible de arreglar cuando se rompe), se separa en <strong>capas apiladas</strong>: cada una hace <em>una</em> tarea y le pasa el resultado a la de arriba. Las de abajo son el cimiento — si el cimiento falla, no importa qué tan linda sea la terminación de arriba, nada funciona.</p>
     <div class="analogia">
-      <span class="lbl">Analogía</span>
-      <p>OSI son las capas de una obra: cimiento → estructura → instalaciones → terminaciones. Cuando algo no anda, no rompés toda la pared: identificás en qué capa está el problema.</p>
+      <span class="lbl">Analogía de la obra</span>
+      <p>OSI son las capas de una construcción: cimiento → estructura → instalaciones → terminaciones. No podés pintar las paredes (capa alta) si todavía no están los cimientos (capa baja). Y cuando algo no anda, no rompés toda la casa: identificás en qué capa está el problema y trabajás solo ahí.</p>
     </div>
+
+    <p>Las cuatro capas que más nos importan, de abajo hacia arriba (así se diagnostica siempre):</p>
+    <ul>
+      <li><strong>Capa 1 · Física</strong> — el cable, la fibra, la señal de WiFi. Los "cimientos" de verdad: si no hay señal, no hay nada. <em>¿Hay luz? ¿Está enchufado?</em></li>
+      <li><strong>Capa 2 · Enlace</strong> — mueve datos entre equipos <em>vecinos</em> directamente conectados. Acá vive la dirección MAC, que es única de cada placa de red.</li>
+      <li><strong>Capa 3 · Red</strong> — la que hace que un dato viaje <em>entre redes distintas</em> hasta el otro lado del mundo. Acá vive la dirección IP y el ruteo.</li>
+      <li><strong>Capa 7 · Aplicación</strong> — lo que el usuario ve y usa: el navegador, el dashboard de Node-RED, el sistema de gestión. La "terminación" de la obra.</li>
+    </ul>
+
     <p>La tabla que conecta las dos realidades que ya conocen:</p>
     <div class="tabla-wrap">
       <table>
@@ -266,7 +274,7 @@
   </section>
 
   <section class="mision">
-    <div class="mision-tag">MISIÓN 2 · TCP/IP <span class="t">8 min</span></div>
+    <div class="mision-tag">MISIÓN 2 · TCP/IP</div>
     <h3>El modelo que se usa de verdad</h3>
     <p>En la práctica se usa <strong>TCP/IP (4 capas)</strong>; OSI es el mapa conceptual. Mostramos la correspondencia rápida entre los dos.</p>
     <div class="analogia">
@@ -276,34 +284,51 @@
   </section>
 
   <section class="mision">
-    <div class="mision-tag">MISIÓN 3 · DIRECCIONAMIENTO IP <span class="t">15 min</span></div>
+    <div class="mision-tag">MISIÓN 3 · DIRECCIONAMIENTO IP</div>
     <h3>Lo que más van a tocar en COTECAL</h3>
     <ul>
       <li><strong>IP privada vs pública</strong> — la de tu casa vs la que ve internet.</li>
-      <li><strong>Máscara de subred</strong> — qué es y para qué sirve.</li>
+      <li><strong>Máscara de subred</strong> — la que decide quién es "del barrio" y quién está afuera (la desarmamos abajo).</li>
       <li><strong>IP estática vs DHCP</strong> — el broker MQTT necesita IP fija: si cambia, el ESP32 no lo encuentra. Ahí ven por qué importa.</li>
     </ul>
     <div class="analogia">
       <span class="lbl">Analogía</span>
       <p>IP privada = interno telefónico dentro de la empresa. IP pública = el número de la calle que ve todo el mundo.</p>
     </div>
+
+    <h3 style="margin-top:24px">¿Qué es, en serio, la máscara de subred?</h3>
+    <p>Una IP como <code class="inline">192.168.1.15</code> tiene dos partes pegadas: una parte dice <strong>a qué red pertenece</strong> el equipo (el barrio) y la otra dice <strong>qué equipo es</strong> dentro de esa red (el número de casa). El problema: mirando la IP sola no se sabe dónde termina el barrio y dónde empieza la casa. Eso es exactamente lo que define la <strong>máscara de subred</strong>.</p>
+    <div class="analogia">
+      <span class="lbl">Analogía del barrio</span>
+      <p>Pensá la dirección "Barrio Norte, casa 15". La <strong>máscara</strong> es la regla que dice "todo lo que diga <em>Barrio Norte</em> es mi vecino; lo que diga otro barrio, no". Dos equipos con el mismo barrio se hablan directo; si están en barrios distintos, el mensaje tiene que salir por el <strong>router</strong> (la puerta del barrio) para llegar al otro lado.</p>
+    </div>
+    <p>Con la máscara más común, <code class="inline">255.255.255.0</code>, la regla es simple: si los <strong>tres primeros números</strong> de dos IP coinciden, están en la misma red.</p>
+    <div class="tabla-wrap">
+      <table>
+        <thead><tr><th>Equipo</th><th>IP</th><th>Máscara</th><th>¿Mismo barrio que .15?</th></tr></thead>
+        <tbody>
+          <tr><td>Mi PC</td><td>192.168.1.15</td><td>255.255.255.0</td><td>—</td></tr>
+          <tr><td>Impresora</td><td>192.168.1.40</td><td>255.255.255.0</td><td>Sí (192.168.1 igual) → se hablan directo</td></tr>
+          <tr><td>Otra red</td><td>192.168.2.10</td><td>255.255.255.0</td><td>No (cambia el tercer número) → pasa por el router</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p><strong>Por qué importa en COTECAL y en su SCADA:</strong> si el ESP32 y el broker MQTT no están en la misma subred (misma "regla de barrio"), no se ven aunque estén a un metro. Y en una red mal configurada, una máscara equivocada es de las fallas más comunes: el equipo tiene IP, tiene cable, pero "no llega" a donde debería. Por eso el técnico siempre revisa IP <strong>y</strong> máscara juntas.</p>
     <div class="mini">
       <span class="lbl">Mini-misión inmediata</span>
       <p>Cada uno averigua la IP de su celu en el WiFi de la escuela (Configuración → WiFi → detalles) y la anota. Comparamos: ¿son parecidas? ¿por qué empiezan igual? Descubren la subred de la escuela en vivo.</p>
     </div>
   </section>
 
-  <div class="recreo"><span>◆ RECREO · 10 min ◆</span></div>
+  <div class="recreo"><span>◆ RECREO ◆</span></div>
 
   <!-- ============ BLOQUE 2 ============ -->
   <div class="bloque-head">
     <div class="num">02</div>
-    <h2>De la teoría a COTECAL: FTTH, diagnóstico y práctica</h2>
-    <div class="dur">40 min</div>
-  </div>
+    <h2>De la teoría a COTECAL: FTTH, diagnóstico y práctica</h2>  </div>
 
   <section class="mision">
-    <div class="mision-tag">MISIÓN 4 · LA RED QUE VAN A PISAR <span class="t">12 min</span></div>
+    <div class="mision-tag">MISIÓN 4 · LA RED QUE VAN A PISAR</div>
     <h3>FTTH y la cadena de COTECAL</h3>
     <p>La cadena real de la fibra al hogar:</p>
     <div class="cadena">
@@ -324,7 +349,7 @@
   </section>
 
   <section class="mision">
-    <div class="mision-tag">MISIÓN 5 · EL JUEGO DEL TÉCNICO <span class="t">13 min</span></div>
+    <div class="mision-tag">MISIÓN 5 · EL JUEGO DEL TÉCNICO</div>
     <h3>Diagnóstico en capas</h3>
     <p>Son técnicos de guardia en COTECAL y entra un reclamo. Dicen <strong>qué revisan y en qué orden</strong>, usando OSI de abajo hacia arriba (siempre se empieza por la Capa 1).</p>
     <div class="casos">
@@ -337,7 +362,7 @@
   </section>
 
   <section class="mision">
-    <div class="mision-tag">MISIÓN 6 · HERRAMIENTAS REALES <span class="t">10 min</span></div>
+    <div class="mision-tag">MISIÓN 6 · HERRAMIENTAS REALES</div>
     <h3>Las que ya usaron y se usan en el rubro</h3>
     <div class="herramientas">
       <div class="herr"><div class="cmd">ping</div><div class="desc">¿Está vivo el otro equipo? (Capa 3)</div></div>
