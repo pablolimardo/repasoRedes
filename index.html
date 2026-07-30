@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>La red que no se ve · Repaso de Redes · SCADA 6°1°</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=IBM+Plex+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --cyan:#00d9ff;
+    --cyan-2:#4299e1;
+    --cyan-tenue:rgba(0,217,255,.12);
+    --cyan-borde:rgba(0,217,255,.35);
+    --bg:#0a0e27;
+    --bg-card:rgba(18,24,58,.55);
+    --texto:#e6ebff;
+    --texto-tenue:#9aa4d0;
+    --ambar:#ffd166;
+    --naranja:#ff9f45;
+    --verde:#00ff88;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{
+    background:var(--bg);
+    background-image:
+      radial-gradient(circle at 12% 8%,rgba(0,217,255,.07),transparent 42%),
+      radial-gradient(circle at 88% 92%,rgba(66,153,225,.06),transparent 42%);
+    color:var(--texto);
+    font-family:'IBM Plex Sans',sans-serif;
+    line-height:1.65;
+    padding:0 20px 80px;
+  }
+
+  #barra-progreso{
+    position:fixed;top:0;left:0;height:4px;width:0%;
+    background:linear-gradient(90deg,var(--cyan),var(--cyan-2));
+    z-index:1000;box-shadow:0 0 12px var(--cyan);
+    transition:width .1s linear;
+  }
+  .contenedor{max-width:900px;margin:0 auto}
+
+  /* Hero */
+  header{text-align:center;padding:70px 0 30px}
+  .eyebrow{
+    font-family:'JetBrains Mono',monospace;color:var(--cyan);
+    letter-spacing:3px;font-size:.8rem;text-transform:uppercase;margin-bottom:18px;
+  }
+  h1{
+    font-family:'Orbitron',sans-serif;font-weight:900;
+    font-size:clamp(1.9rem,5.5vw,3.2rem);line-height:1.08;
+    background:linear-gradient(120deg,var(--cyan),var(--cyan-2));
+    -webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;
+    margin-bottom:14px;
+  }
+  .subtitulo{color:var(--texto-tenue);font-size:1.05rem;max-width:640px;margin:0 auto}
+  .meta{margin-top:26px;display:flex;gap:12px;justify-content:center;flex-wrap:wrap;
+    font-family:'JetBrains Mono',monospace;font-size:.78rem}
+  .meta span{border:1px solid var(--cyan-borde);color:var(--cyan);
+    padding:5px 14px;border-radius:20px;background:var(--cyan-tenue)}
+
+  /* Objetivo */
+  .objetivo{
+    background:var(--bg-card);border:1px solid var(--cyan-borde);
+    border-left:4px solid var(--cyan);border-radius:14px;
+    padding:24px 30px;margin:36px 0;backdrop-filter:blur(10px);
+  }
+  .objetivo h2{font-family:'Orbitron',sans-serif;font-size:1rem;color:var(--cyan);margin-bottom:10px;letter-spacing:1px}
+
+  /* Encabezado de bloque */
+  .bloque-head{
+    display:flex;align-items:center;gap:16px;margin:54px 0 8px;
+    padding-bottom:14px;border-bottom:1px solid var(--cyan-borde);
+  }
+  .bloque-head .num{
+    font-family:'Orbitron',sans-serif;font-weight:900;font-size:2rem;
+    color:var(--cyan);line-height:1;opacity:.55;
+  }
+  .bloque-head h2{font-family:'Orbitron',sans-serif;font-size:1.4rem;line-height:1.2}
+  .bloque-head .dur{
+    margin-left:auto;font-family:'JetBrains Mono',monospace;font-size:.75rem;
+    color:var(--cyan);border:1px solid var(--cyan-borde);padding:4px 12px;border-radius:14px;white-space:nowrap;
+  }
+
+  /* Misiones */
+  .mision{
+    background:var(--bg-card);border:1px solid rgba(255,255,255,.08);
+    border-radius:14px;padding:26px 30px;margin:20px 0;
+    backdrop-filter:blur(10px);position:relative;overflow:hidden;
+  }
+  .mision::before{content:"";position:absolute;top:0;left:0;width:100%;height:2px;
+    background:linear-gradient(90deg,var(--cyan),transparent)}
+  .mision-tag{
+    display:flex;align-items:center;gap:10px;margin-bottom:8px;
+    font-family:'Orbitron',sans-serif;font-weight:700;font-size:.8rem;
+    color:var(--cyan);letter-spacing:1.5px;
+  }
+  .mision-tag .t{margin-left:auto;color:var(--texto-tenue);font-family:'JetBrains Mono',monospace;
+    font-size:.7rem;border:1px solid rgba(255,255,255,.14);padding:2px 10px;border-radius:12px;font-weight:400}
+  .mision h3{font-family:'Orbitron',sans-serif;font-size:1.15rem;margin-bottom:12px}
+  .mision p{color:var(--texto-tenue);margin-bottom:10px}
+  .mision strong{color:var(--texto)}
+  .mision ul{list-style:none;margin:12px 0}
+  .mision li{padding:7px 0 7px 26px;position:relative;color:var(--texto)}
+  .mision li::before{content:"▸";position:absolute;left:5px;color:var(--cyan)}
+
+  code.inline{font-family:'JetBrains Mono',monospace;background:rgba(0,217,255,.1);
+    color:var(--cyan);padding:2px 7px;border-radius:5px;font-size:.9em}
+
+  /* Caja de analogía */
+  .analogia{
+    border:1px solid var(--ambar);border-left:4px solid var(--ambar);
+    background:rgba(255,209,102,.07);border-radius:10px;
+    padding:14px 20px;margin:14px 0;
+  }
+  .analogia .lbl{font-family:'JetBrains Mono',monospace;font-size:.68rem;
+    color:var(--ambar);letter-spacing:1px;text-transform:uppercase;display:block;margin-bottom:4px}
+  .analogia p{color:var(--texto);margin:0}
+
+  /* Mini-misión inmediata */
+  .mini{
+    border:1px dashed var(--verde);border-radius:10px;
+    background:rgba(0,255,136,.05);padding:14px 20px;margin:14px 0;
+  }
+  .mini .lbl{font-family:'JetBrains Mono',monospace;font-size:.68rem;
+    color:var(--verde);letter-spacing:1px;text-transform:uppercase;display:block;margin-bottom:6px}
+  .mini p{color:var(--texto);margin:0}
+
+  /* Tabla OSI */
+  .tabla-wrap{overflow-x:auto;margin:18px 0;border-radius:10px;border:1px solid rgba(0,217,255,.2)}
+  table{width:100%;border-collapse:collapse;font-size:.92rem;min-width:520px}
+  thead th{
+    background:rgba(0,217,255,.1);color:var(--cyan);
+    font-family:'Orbitron',sans-serif;font-size:.78rem;letter-spacing:.5px;
+    padding:12px 14px;text-align:left;border-bottom:1px solid var(--cyan-borde);
+  }
+  tbody td{padding:11px 14px;border-bottom:1px solid rgba(255,255,255,.06);color:var(--texto)}
+  tbody tr:last-child td{border-bottom:none}
+  tbody td:first-child{font-family:'JetBrains Mono',monospace;color:var(--cyan);font-size:.85rem;white-space:nowrap}
+
+  /* Diagrama de cadena */
+  .cadena{
+    display:flex;flex-wrap:wrap;align-items:stretch;gap:0;margin:20px 0;justify-content:center;
+  }
+  .nodo{
+    background:rgba(0,217,255,.08);border:1px solid var(--cyan-borde);
+    border-radius:10px;padding:14px 16px;text-align:center;min-width:120px;flex:1;
+  }
+  .nodo .n-titulo{font-family:'Orbitron',sans-serif;color:var(--cyan);font-size:.85rem;margin-bottom:3px}
+  .nodo .n-sub{font-family:'JetBrains Mono',monospace;color:var(--texto-tenue);font-size:.68rem}
+  .flecha{display:flex;align-items:center;color:var(--cyan);font-size:1.3rem;padding:0 8px}
+  .cadena-label{text-align:center;font-family:'JetBrains Mono',monospace;
+    font-size:.72rem;color:var(--texto-tenue);margin-top:8px;letter-spacing:.5px}
+
+  /* Casos de diagnóstico */
+  .casos{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px;margin:16px 0}
+  .caso{
+    background:#060917;border:1px solid rgba(255,159,69,.3);border-radius:10px;padding:16px 18px;
+  }
+  .caso .cnum{font-family:'Orbitron',sans-serif;color:var(--naranja);font-size:.75rem;letter-spacing:1px;margin-bottom:6px}
+  .caso .cesc{color:var(--texto);font-style:italic;font-size:.92rem;margin-bottom:8px}
+  .caso .cpista{font-family:'JetBrains Mono',monospace;font-size:.72rem;color:var(--texto-tenue)}
+
+  /* Herramientas */
+  .herramientas{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;margin:14px 0}
+  .herr{background:rgba(0,217,255,.06);border:1px solid rgba(0,217,255,.18);border-radius:10px;padding:14px 16px}
+  .herr .cmd{font-family:'JetBrains Mono',monospace;color:var(--cyan);font-size:.9rem;font-weight:700;margin-bottom:4px}
+  .herr .desc{color:var(--texto-tenue);font-size:.82rem}
+
+  /* Cierre */
+  .cierre{
+    text-align:center;margin:50px 0 20px;padding:34px;border-radius:16px;
+    background:linear-gradient(135deg,rgba(0,217,255,.1),rgba(66,153,225,.06));
+    border:1px solid var(--cyan-borde);
+  }
+  .cierre p{font-family:'Orbitron',sans-serif;font-size:1.1rem;color:var(--cyan);line-height:1.5}
+  .cierre .peque{font-family:'IBM Plex Sans';color:var(--texto-tenue);font-size:.95rem;margin-top:14px;font-weight:400}
+
+  /* Materiales */
+  .materiales{background:var(--bg-card);border:1px solid rgba(255,255,255,.08);
+    border-radius:14px;padding:24px 30px;margin:30px 0;backdrop-filter:blur(10px)}
+  .materiales h3{font-family:'Orbitron',sans-serif;font-size:.95rem;color:var(--cyan);margin-bottom:12px;letter-spacing:1px}
+  .materiales ul{list-style:none}
+  .materiales li{padding:6px 0 6px 26px;position:relative;color:var(--texto)}
+  .materiales li::before{content:"◆";position:absolute;left:4px;color:var(--cyan);font-size:.8rem}
+
+  /* Recreo */
+  .recreo{text-align:center;margin:34px 0;font-family:'JetBrains Mono',monospace;
+    color:var(--texto-tenue);font-size:.85rem;letter-spacing:2px}
+  .recreo span{border:1px dashed rgba(255,255,255,.2);padding:8px 24px;border-radius:20px}
+
+  footer{text-align:center;margin-top:60px;padding-top:24px;
+    border-top:1px solid rgba(255,255,255,.08);color:var(--texto-tenue);
+    font-family:'JetBrains Mono',monospace;font-size:.78rem}
+
+  @media (max-width:600px){
+    .mision,.objetivo,.materiales{padding:20px 20px}
+    .bloque-head .num{font-size:1.5rem}
+    .bloque-head h2{font-size:1.15rem}
+    .cadena{flex-direction:column}
+    .flecha{transform:rotate(90deg);padding:6px 0;justify-content:center}
+  }
+  @media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<div id="barra-progreso"></div>
+
+<div class="contenedor">
+  <header>
+    <div class="eyebrow">Sistemas SCADA · 6°1° · 2° Trimestre · Clase 1</div>
+    <h1>La red que no se ve</h1>
+    <p class="subtitulo">Repaso de redes para SCADA y para las profesionalizantes en COTECAL. Lo que viaja por debajo de todo sistema industrial.</p>
+    <div class="meta">
+      <span>◆ 2 h cátedra</span>
+      <span>◆ Puente con COTECAL</span>
+      <span>◆ OSI · TCP/IP · FTTH</span>
+    </div>
+  </header>
+
+  <div class="objetivo">
+    <h2>◆ Objetivo de hoy</h2>
+    <p>Reactivar los fundamentos de redes —modelo OSI, TCP/IP, direccionamiento y diagnóstico— y conectarlos con dos mundos que ya conocen: la <strong>cadena SCADA</strong> que armamos el trimestre pasado y la <strong>infraestructura de fibra de COTECAL</strong>, donde algunos arrancan la pasantía.</p>
+  </div>
+
+  <!-- ============ BLOQUE 1 ============ -->
+  <div class="bloque-head">
+    <div class="num">01</div>
+    <h2>Los cimientos: OSI, TCP/IP y direccionamiento</h2>
+    <div class="dur">40 min</div>
+  </div>
+
+  <section class="mision">
+    <div class="mision-tag">MISIÓN 0 · GANCHO <span class="t">5 min</span></div>
+    <h3>¿Quién tiene fibra de COTECAL en casa?</h3>
+    <p>Arrancamos a mano alzada. Después la pregunta clave: <strong>¿qué pasa desde que aprietan "play" en un video hasta que se ve? ¿Por dónde viaja?</strong></p>
+    <p>Anotamos en el pizarrón todo lo que tiren: WiFi, router, cable, internet. Ese desorden es el punto de partida — hoy le ponemos orden.</p>
+  </section>
+
+  <section class="mision">
+    <div class="mision-tag">MISIÓN 1 · MODELO OSI <span class="t">12 min</span></div>
+    <h3>OSI como radiografía, no como lista para memorizar</h3>
+    <p>Las 7 capas se enseñan como <strong>herramienta de diagnóstico</strong>: si algo falla, sabés en qué capa mirar.</p>
+    <div class="analogia">
+      <span class="lbl">Analogía</span>
+      <p>OSI son las capas de una obra: cimiento → estructura → instalaciones → terminaciones. Cuando algo no anda, no rompés toda la pared: identificás en qué capa está el problema.</p>
+    </div>
+    <p>La tabla que conecta las dos realidades que ya conocen:</p>
+    <div class="tabla-wrap">
+      <table>
+        <thead><tr><th>Capa OSI</th><th>En su sistema SCADA</th><th>En la red de COTECAL</th></tr></thead>
+        <tbody>
+          <tr><td>1 · Física</td><td>Cable del ESP32, WiFi</td><td>Fibra óptica, señal luminosa</td></tr>
+          <tr><td>2 · Enlace</td><td>MAC del ESP32</td><td>VLAN, switch de la OLT</td></tr>
+          <tr><td>3 · Red</td><td>IP del broker MQTT</td><td>IP del cliente, ruteo</td></tr>
+          <tr><td>7 · Aplicación</td><td>Node-RED, dashboard</td><td>Navegador, sistema de gestión</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="mini">
+      <span class="lbl">Mini-misión inmediata</span>
+      <p>Tres fallas, ellos dicen la capa: <strong>"No hay luz en el ONT"</strong> (Capa 1) · <strong>"Tengo IP pero no carga la página"</strong> (Capa 3 o 7) · <strong>"El dashboard no recibe datos pero el ESP32 está prendido"</strong> (¡a discutir!).</p>
+    </div>
+  </section>
+
+  <section class="mision">
+    <div class="mision-tag">MISIÓN 2 · TCP/IP <span class="t">8 min</span></div>
+    <h3>El modelo que se usa de verdad</h3>
+    <p>En la práctica se usa <strong>TCP/IP (4 capas)</strong>; OSI es el mapa conceptual. Mostramos la correspondencia rápida entre los dos.</p>
+    <div class="analogia">
+      <span class="lbl">Analogía</span>
+      <p>OSI es el plano detallado del arquitecto. TCP/IP es cómo se construye en la obra real: menos capas, mismo edificio.</p>
+    </div>
+  </section>
+
+  <section class="mision">
+    <div class="mision-tag">MISIÓN 3 · DIRECCIONAMIENTO IP <span class="t">15 min</span></div>
+    <h3>Lo que más van a tocar en COTECAL</h3>
+    <ul>
+      <li><strong>IP privada vs pública</strong> — la de tu casa vs la que ve internet.</li>
+      <li><strong>Máscara de subred</strong> — qué es y para qué sirve.</li>
+      <li><strong>IP estática vs DHCP</strong> — el broker MQTT necesita IP fija: si cambia, el ESP32 no lo encuentra. Ahí ven por qué importa.</li>
+    </ul>
+    <div class="analogia">
+      <span class="lbl">Analogía</span>
+      <p>IP privada = interno telefónico dentro de la empresa. IP pública = el número de la calle que ve todo el mundo.</p>
+    </div>
+    <div class="mini">
+      <span class="lbl">Mini-misión inmediata</span>
+      <p>Cada uno averigua la IP de su celu en el WiFi de la escuela (Configuración → WiFi → detalles) y la anota. Comparamos: ¿son parecidas? ¿por qué empiezan igual? Descubren la subred de la escuela en vivo.</p>
+    </div>
+  </section>
+
+  <div class="recreo"><span>◆ RECREO · 10 min ◆</span></div>
+
+  <!-- ============ BLOQUE 2 ============ -->
+  <div class="bloque-head">
+    <div class="num">02</div>
+    <h2>De la teoría a COTECAL: FTTH, diagnóstico y práctica</h2>
+    <div class="dur">40 min</div>
+  </div>
+
+  <section class="mision">
+    <div class="mision-tag">MISIÓN 4 · LA RED QUE VAN A PISAR <span class="t">12 min</span></div>
+    <h3>FTTH y la cadena de COTECAL</h3>
+    <p>La cadena real de la fibra al hogar:</p>
+    <div class="cadena">
+      <div class="nodo"><div class="n-titulo">ONT</div><div class="n-sub">casa del cliente</div></div>
+      <div class="flecha">→</div>
+      <div class="nodo"><div class="n-titulo">Fibra</div><div class="n-sub">señal óptica</div></div>
+      <div class="flecha">→</div>
+      <div class="nodo"><div class="n-titulo">OLT</div><div class="n-sub">central COTECAL</div></div>
+      <div class="flecha">→</div>
+      <div class="nodo"><div class="n-titulo">Gestión</div><div class="n-sub">supervisión</div></div>
+    </div>
+    <div class="cadena-label">Misma arquitectura que su SCADA — cambia la tecnología, no la lógica</div>
+    <div class="analogia">
+      <span class="lbl">El puente que ya vieron</span>
+      <p>SCADA: <strong>ESP32 → MQTT → Node-RED → HMI</strong>. COTECAL: <strong>ONT → Fibra → OLT → gestión</strong>. Sensor de campo → red → concentrador → supervisión. Es la misma estructura con otra ropa.</p>
+    </div>
+    <p>Palabras que van a escuchar sí o sí en la cooperativa: <strong>FTTH</strong> (Fiber To The Home), <strong>power meter óptico</strong> (mide potencia de señal en dBm), <strong>splitter</strong>.</p>
+  </section>
+
+  <section class="mision">
+    <div class="mision-tag">MISIÓN 5 · EL JUEGO DEL TÉCNICO <span class="t">13 min</span></div>
+    <h3>Diagnóstico en capas</h3>
+    <p>Son técnicos de guardia en COTECAL y entra un reclamo. Dicen <strong>qué revisan y en qué orden</strong>, usando OSI de abajo hacia arriba (siempre se empieza por la Capa 1).</p>
+    <div class="casos">
+      <div class="caso"><div class="cnum">CASO 1</div><div class="cesc">"Cliente sin internet, el ONT tiene la luz de PON apagada."</div><div class="cpista">▸ ¿Qué capa? ¿Qué revisás primero?</div></div>
+      <div class="caso"><div class="cnum">CASO 2</div><div class="cesc">"El ONT está todo en verde pero el cliente no navega."</div><div class="cpista">▸ Subí de capa: ¿tiene IP?</div></div>
+      <div class="caso"><div class="cnum">CASO 3</div><div class="cesc">"Navega bien pero no entra a una web puntual."</div><div class="cpista">▸ ¿Capa 7? ¿DNS? ¿el otro servidor?</div></div>
+      <div class="caso"><div class="cnum">CASO 4</div><div class="cesc">"Intermitencias a ciertas horas del día."</div><div class="cpista">▸ ¿Saturación? ¿ancho de banda?</div></div>
+    </div>
+    <p>Cada uno explica su razonamiento en el pizarrón. La pregunta guía del técnico: <strong>"¿Empezaste por lo físico?"</strong></p>
+  </section>
+
+  <section class="mision">
+    <div class="mision-tag">MISIÓN 6 · HERRAMIENTAS REALES <span class="t">10 min</span></div>
+    <h3>Las que ya usaron y se usan en el rubro</h3>
+    <div class="herramientas">
+      <div class="herr"><div class="cmd">ping</div><div class="desc">¿Está vivo el otro equipo? (Capa 3)</div></div>
+      <div class="herr"><div class="cmd">ipconfig / ifconfig</div><div class="desc">Mi configuración de red</div></div>
+      <div class="herr"><div class="cmd">Wireshark</div><div class="desc">Ver los paquetes reales que viajan</div></div>
+      <div class="herr"><div class="cmd">MikroTik · Torch</div><div class="desc">Monitoreo de tráfico en vivo</div></div>
+    </div>
+    <div class="mini">
+      <span class="lbl">Si hay proyector</span>
+      <p>Un <code class="inline">ping</code> en vivo al gateway y a <code class="inline">8.8.8.8</code>, y abrir Wireshark 30 segundos para ver tráfico real de la red de la escuela.</p>
+    </div>
+  </section>
+
+  <div class="cierre">
+    <p>Sin red no hay SCADA.</p>
+    <p class="peque">Todo lo que repasamos hoy es la autopista por donde viajan los datos. El 2° trimestre construimos sobre ella: MQTT sobre TCP/IP, el broker con su IP fija, Node-RED consultando la base. Y para los que van a COTECAL: esto es, literalmente, el primer día de la pasantía.</p>
+  </div>
+
+  <div class="materiales">
+    <h3>◆ Materiales</h3>
+    <ul>
+      <li>Pizarrón — las dos tablas OSI son el eje visual de la clase.</li>
+      <li>Ideal: notebook con proyector para <code class="inline">ping</code> y Wireshark en vivo.</li>
+      <li>Celulares de los alumnos (mini-misión de IP en el WiFi de la escuela).</li>
+    </ul>
+  </div>
+
+  <footer>
+    Prof. Pablo Limardo · SCADA · Escuela Industrial N°9 "15 de Noviembre" · El Calafate
+  </footer>
+</div>
+
+<script>
+  const barra = document.getElementById('barra-progreso');
+  window.addEventListener('scroll', () => {
+    const h = document.documentElement;
+    barra.style.width = (h.scrollTop / (h.scrollHeight - h.clientHeight) * 100) + '%';
+  });
+</script>
+</body>
+</html>
